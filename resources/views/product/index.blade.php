@@ -1,138 +1,147 @@
-```php
 <x-app-layout>
-    <div class="py-10">
-        <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
+<div class="py-8">
+<div class="max-w-7xl mx-auto px-6">
 
-            <div class="bg-white dark:bg-gray-800 shadow-lg rounded-xl overflow-hidden">
+<div class="bg-white dark:bg-gray-800 shadow-md rounded-2xl p-8">
 
-                <div class="p-8">
+<!-- HEADER -->
+<div class="flex items-center justify-between mb-8">
 
-                    <!-- Header -->
-                    <div class="flex items-center justify-between mb-8">
-                        <div>
-                            <h2 class="text-2xl font-bold text-gray-800 dark:text-white">
-                                Product Inventory
-                            </h2>
-                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                                Manage your product inventory easily
-                            </p>
-                        </div>
+<div>
+<h1 class="text-2xl font-bold text-gray-800 dark:text-white">
+Product Inventory
+</h1>
 
-                        <a href="{{ route('product.create') }}"
-                           class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm shadow transition">
-                            +
-                            Add Product
-                        </a>
-                    </div>
+<p class="text-gray-500 text-sm mt-1">
+Manage and monitor your product stock
+</p>
+</div>
 
+<div class="flex gap-2">
+    @can('export-product')
+    <a href="#"
+    class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg text-sm font-medium shadow transition">
+    Export
+    </a>
+    @endcan
 
-                    <!-- Flash Message -->
-                    @if (session('success'))
-                        <div class="mb-6 px-4 py-3 bg-green-100 text-green-700 rounded-lg text-sm">
-                            {{ session('success') }}
-                        </div>
-                    @endif
+    <a href="{{ route('product.create') }}"
+    class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg text-sm font-medium shadow transition">
+    + Add Product
+    </a>
+</div>
 
-
-                    <!-- Table -->
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full text-sm">
-
-                            <thead class="border-b border-gray-200 dark:border-gray-700">
-                                <tr class="text-left text-gray-500 dark:text-gray-400 text-xs uppercase">
-                                    <th class="py-3 px-4">#</th>
-                                    <th class="py-3 px-4">Name</th>
-                                    <th class="py-3 px-4">Quantity</th>
-                                    <th class="py-3 px-4">Price</th>
-                                    <th class="py-3 px-4">Owner</th>
-                                    <th class="py-3 px-4 text-center">Actions</th>
-                                </tr>
-                            </thead>
+</div>
 
 
-                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-
-                                @forelse ($products as $product)
-
-                                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition">
-
-                                        <td class="py-4 px-4 text-gray-400">
-                                            {{ $loop->iteration }}
-                                        </td>
-
-                                        <td class="py-4 px-4 font-medium text-gray-800 dark:text-gray-100">
-                                            {{ $product->name }}
-                                        </td>
-
-                                        <td class="py-4 px-4">
-                                            <span class="px-2 py-1 text-xs rounded
-                                                {{ $product->quantity > 10
-                                                    ? 'bg-green-100 text-green-700'
-                                                    : 'bg-red-100 text-red-700' }}">
-                                                {{ $product->quantity }}
-                                            </span>
-                                        </td>
-
-                                        <td class="py-4 px-4 font-mono text-gray-700 dark:text-gray-200">
-                                            Rp {{ number_format($product->price,0,',','.') }}
-                                        </td>
-
-                                        <td class="py-4 px-4 text-gray-500">
-                                            {{ $product->user->name ?? '-' }}
-                                        </td>
+<!-- SUCCESS MESSAGE -->
+@if (session('success'))
+<div class="mb-6 p-4 rounded-lg bg-green-100 text-green-700 text-sm">
+{{ session('success') }}
+</div>
+@endif
 
 
-                                        <td class="py-4 px-4 text-center">
+<!-- TABLE -->
+<div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
 
-                                            <div class="flex justify-center gap-3">
+<table class="min-w-full text-sm">
 
-                                                <a href="{{ route('product.show',$product->id) }}"
-                                                   class="text-blue-500 hover:underline text-sm">
-                                                   View
-                                                </a>
+<thead class="bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 uppercase text-xs">
+<tr>
+<th class="px-5 py-3 text-left">#</th>
+<th class="px-5 py-3 text-left">Product</th>
+<th class="px-5 py-3 text-left">Stock</th>
+<th class="px-5 py-3 text-left">Price</th>
+<th class="px-5 py-3 text-left">Owner</th>
+<th class="px-5 py-3 text-center">Action</th>
+</tr>
+</thead>
 
-                                                <a href="{{ route('product.edit',$product) }}"
-                                                   class="text-yellow-500 hover:underline text-sm">
-                                                   Edit
-                                                </a>
 
-                                                <form action="{{ route('product.delete',$product->id) }}"
-                                                      method="POST"
-                                                      onsubmit="return confirm('Delete this product?')">
-                                                    @csrf
-                                                    @method('DELETE')
+<tbody class="divide-y divide-gray-200 dark:divide-gray-700">
 
-                                                    <button class="text-red-500 hover:underline text-sm">
-                                                        Delete
-                                                    </button>
-                                                </form>
+@forelse ($products as $product)
 
-                                            </div>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition">
 
-                                        </td>
+<td class="px-5 py-4 text-gray-400">
+{{ $loop->iteration }}
+</td>
 
-                                    </tr>
+<td class="px-5 py-4 font-semibold text-gray-800 dark:text-gray-100">
+{{ $product->name }}
+</td>
 
-                                @empty
 
-                                    <tr>
-                                        <td colspan="6" class="text-center py-12 text-gray-400">
-                                            No products found
-                                        </td>
-                                    </tr>
+<td class="px-5 py-4">
 
-                                @endforelse
+@if($product->qty > 10)
 
-                            </tbody>
+<span class="px-3 py-1 text-xs font-medium bg-green-100 text-green-700 rounded-full">
+{{ $product->qty }} In Stock
+</span>
 
-                        </table>
-                    </div>
+@else
+
+<span class="px-3 py-1 text-xs font-medium bg-red-100 text-red-700 rounded-full">
+Low ({{ $product->qty }})
+</span>
+
+@endif
+
+</td>
+
+
+<td class="px-5 py-4 text-gray-700 dark:text-gray-200 font-medium">
+Rp {{ number_format($product->price,0,',','.') }}
+</td>
+
+
+<td class="px-5 py-4 text-gray-500">
+{{ $product->user->name ?? '-' }}
+</td>
+
+
+<td class="px-5 py-4">
+
+                <div class="flex justify-center gap-4 text-sm items-center">
+
+                    <a href="{{ route('product.show', $product->id) }}" class="text-blue-600 hover:text-blue-800 font-medium">
+                        View
+                    </a>
+
+                    @can('update', $product)
+                        <x-edit-button :url="route('product.edit', $product)" />
+                    @endcan
+
+                    @can('delete', $product)
+                        <x-delete-button :url="route('product.delete', $product->id)" />
+                    @endcan
 
                 </div>
 
-            </div>
+</td>
 
-        </div>
-    </div>
+</tr>
+
+@empty
+
+<tr>
+<td colspan="6" class="text-center py-10 text-gray-400">
+No products available
+</td>
+</tr>
+
+@endforelse
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+</div>
+</div>
 </x-app-layout>
-```

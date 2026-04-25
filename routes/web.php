@@ -14,6 +14,7 @@ Route::delete('/product/delete/{id}', [ProductController::class, 'delete'])->nam
 
 // Biarkan yang lain di dalam auth jika memang diperlukan nanti
 Route::middleware('auth')->group(function () {
+    Route::resource('category', \App\Http\Controllers\CategoryController::class);
     // Rute lain...
 });
 
@@ -22,3 +23,5 @@ Route::get('/dashboard', [ProductController::class, 'index'])->name('dashboard')
 Route::get('/about', function () {
     return "Halaman About";
 })->name('about');
+
+require __DIR__.'/auth.php';

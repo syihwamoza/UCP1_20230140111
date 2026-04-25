@@ -1,4 +1,3 @@
-```php
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
@@ -14,12 +13,30 @@
                     <x-nav-link :href="route('product.index')" :active="request()->routeIs('product.index')">
                         {{ __('Product') }}
                     </x-nav-link>
+
+                    @can('manage-category')
+                    <x-nav-link :href="route('category.index')" :active="request()->routeIs('category.index')">
+                        {{ __('Category') }}
+                    </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
             <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <div class="text-gray-700">
-                    Guest
+                <div class="text-gray-700 flex items-center gap-4">
+                    @auth
+                        <span>{{ Auth::user()->name }} ({{ Auth::user()->role }})</span>
+                        
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="text-red-500 hover:text-red-700 font-medium text-sm">
+                                {{ __('Log Out') }}
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="text-sm text-gray-700 underline">Log in</a>
+                        <a href="{{ route('register') }}" class="ml-4 text-sm text-gray-700 underline">Register</a>
+                    @endauth
                 </div>
             </div>
 
@@ -51,4 +68,3 @@
         </div>
     </div>
 </nav>
-```
